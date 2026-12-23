@@ -301,7 +301,7 @@ public class WTabPanelCustom extends WPanel {
         public InputResult onClick(MouseButtonEvent click, boolean doubled) {
             super.onClick(click, doubled);
 
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 
             for (WTab tab : tabWidgets) {
                 tab.selected = (tab == this);

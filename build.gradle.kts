@@ -4,10 +4,10 @@ plugins {
 }
 
 val archivesBaseName = "stack-to-nearby-chests"
-version = "0.5.20"
-val minecraftVersionRangeStart = "26.3"
-val minecraftVersionRangeEnd = "26.3"
-val supportedJavaVersions = listOf(JavaVersion.VERSION_25, JavaVersion.VERSION_26)
+version = "0.5.21"
+val minecraftVersionRangeStart = "26.4.1"
+val minecraftVersionRangeEnd = "26.4.1"
+val supportedJavaVersions = listOf(JavaVersion.VERSION_25, JavaVersion.VERSION_26, JavaVersion.VERSION_27)
 
 base {
     archivesName = "${archivesBaseName}-mc${libs.versions.minecraft.get()}"

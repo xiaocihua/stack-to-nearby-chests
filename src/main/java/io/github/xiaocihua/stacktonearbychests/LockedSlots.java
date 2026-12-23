@@ -11,10 +11,9 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.resources.Identifier;
@@ -66,7 +65,7 @@ public class LockedSlots {
     private static Optional<Path> currentLockedSlotsFilePath = Optional.empty();
 
     public static void init() {
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+        ClientPlayConnectionEvents.JOIN.register((_, _, client) -> {
             currentLockedSlotsFilePath = getLockedSlotsFilePath(client);
 
             if (isEnabled()) {
@@ -87,12 +86,16 @@ public class LockedSlots {
 
         ModOptions.get().keymap.markAsFavoriteKey.registerOnScreen(AbstractContainerScreen.class, screen -> {
             Minecraft client = Minecraft.getInstance();
-            double x = client.mouseHandler.xpos() * (double) client.getWindow().getGuiScaledWidth() / (double) client.getWindow().getScreenWidth();
-            double y = client.mouseHandler.ypos() * (double) client.getWindow().getGuiScaledHeight() / (double) client.getWindow().getScreenHeight();
-            Slot slot = ((AbstractContainerScreenAccessor) screen).invokeGetHoveredSlot(x, y);
+
+            SlotWidget slotWidget = ((AbstractContainerScreenAccessor) screen).invokeGetHoveredSlot();
+            if (slotWidget == null) {
+                return;
+            }
+
+            Slot slot = slotWidget.slot();
             if (isLockable(slot) && slot.hasItem()) {
                 if (ModOptions.get().appearance.enableFavoritingSoundEffect.booleanValue()) {
-                    client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 }
 
                 if (!unLock(slot)) {
@@ -101,17 +104,17 @@ public class LockedSlots {
             }
         }, InteractionResult.FAIL);
 
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+        ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
             if (screen instanceof AbstractContainerScreen<?> handledScreen) {
                 if (!isEnabled()) {
                     currentLockedSlots.clear();
                 }
                 refresh(handledScreen.getMenu());
-                ScreenEvents.remove(screen).register(s -> movingFavoriteItemStack = false);
+                ScreenEvents.remove(screen).register(_ -> movingFavoriteItemStack = false);
             }
         });
 
-        ClickSlotCallback.BEFORE.register((syncId, slotId, button, actionType, player) -> {
+        ClickSlotCallback.BEFORE.register((_, slotId, _, actionType, player) -> {
             @Nullable
             Slot slot = slotId < 0 ? null : player.containerMenu.getSlot(slotId);
             if (isLocked(slot) && (
@@ -128,7 +131,7 @@ public class LockedSlots {
             return InteractionResult.PASS;
         });
 
-        ClickSlotCallback.AFTER.register((syncId, slotId, button, actionType, player) -> {
+        ClickSlotCallback.AFTER.register((_, slotId, button, actionType, player) -> {
             afterClickSlot(slotId, button, actionType, player);
             return InteractionResult.PASS;
         });
@@ -180,6 +183,7 @@ public class LockedSlots {
         return ModOptions.get().behavior.enableItemFavoriting.booleanValue();
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     private static boolean lock(@Nullable Slot slot) {
         return isLockable(slot) && lock(slot.getContainerSlot());
     }
@@ -196,6 +200,7 @@ public class LockedSlots {
         return isLockable(slotIndex) && currentLockedSlots.remove(slotIndex);
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     private static boolean setLocked(int slotIndex, boolean locked) {
         return locked ? lock(slotIndex) : unLock(slotIndex);
     }
@@ -318,6 +323,7 @@ public class LockedSlots {
      *
      * @return If any slots have been unmarked as favorites.
      */
+    @SuppressWarnings("UnusedReturnValue")
     private static boolean refresh(AbstractContainerMenu screenHandler) {
         return screenHandler.slots.stream()
                 .filter(not(Slot::hasItem))
@@ -329,26 +335,6 @@ public class LockedSlots {
     public static void onSetGameMode(GameType gameMode) {
         if (gameMode == GameType.CREATIVE) {
             currentLockedSlots.clear();
-        }
-    }
-
-    public static void drawFavoriteItemStyle(GuiGraphicsExtractor context, Slot slot, boolean isBackground) {
-        ModOptions options = ModOptions.get();
-
-        if (!(options.appearance.alwaysShowMarkersForFavoritedItems.booleanValue()
-                || options.keymap.showMarkersForFavoritedItemsKey.isPressed()
-                || options.keymap.markAsFavoriteKey.isPressed())) {
-            return;
-        }
-
-        Identifier id = options.appearance.favoriteItemStyle;
-        if (isBackground && BACKGROUND_FAVORITE_INDICATOR_STYLES.contains(id) ||
-            !isBackground && FOREGROUND_FAVORITE_INDICATOR_STYLES.contains(id)) {
-            Identifier sprite = Identifier.fromNamespaceAndPath(id.getNamespace(), "textures/item/" + id.getPath() + ".png");
-            if (isLocked(slot)) {
-                context.blit(RenderPipelines.GUI_TEXTURED,
-                        sprite, slot.x, slot.y, 0, 0, 16, 16, 16, 16);
-            }
         }
     }
 

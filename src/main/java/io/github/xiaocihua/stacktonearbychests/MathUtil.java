@@ -8,7 +8,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 
-import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.floor;
 
 public class MathUtil {
@@ -76,9 +75,9 @@ public class MathUtil {
 
     private static @NonNull Vec3 getClosestPointOnFace(Vec3 pos, AABB faceBox) {
         // Since the faces are axis aligned, it's a simple clamp operation
-        return new Vec3(clamp(pos.x, faceBox.minX, faceBox.maxX),
-                clamp(pos.y, faceBox.minY, faceBox.maxY),
-                clamp(pos.z, faceBox.minZ, faceBox.maxZ));
+        return new Vec3(Math.clamp(pos.x, faceBox.minX, faceBox.maxX),
+                Math.clamp(pos.y, faceBox.minY, faceBox.maxY),
+                Math.clamp(pos.z, faceBox.minZ, faceBox.maxZ));
     }
 
     /**

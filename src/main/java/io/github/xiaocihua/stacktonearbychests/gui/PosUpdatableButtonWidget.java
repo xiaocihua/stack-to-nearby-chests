@@ -35,11 +35,9 @@ public class PosUpdatableButtonWidget extends ImageButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractContents(final GuiGraphicsExtractor graphics) {
         posUpdater.ifPresent(updater -> setPos(updater.apply((AbstractContainerScreenAccessor) parent)));
-        super.extractContents(context, mouseX, mouseY, delta);
-//        Identifier identifier = this.textures.get(this.isNarratable(), this.isHovered());
-//        context.drawGuiTexture(identifier, this.getX(), this.getY(), this.width, this.height);
+        super.extractContents(graphics);
     }
 
     public void setPos(Vec2i pos) {

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README-zh_CN.md)
 # Quick Stack to Nearby Chests
-A client-side ONLY mod, adds the quick stacking and restocking features from Terraria into Minecraft.
+A client-side only mod, adds the quick stacking and restocking features from Terraria into Minecraft.
 
 The code to iterate over all nearby containers is from [clientcommands](https://github.com/Earthcomputer/clientcommands) mod.
 

@@ -6,7 +6,6 @@
   "client": [
     "AbstractContainerMenuMixin",
     "AbstractContainerScreenAccessor",
-    "AbstractContainerScreenMixin",
     "AbstractMountInventoryScreenMixin",
     "GuiMixin",
     "InventoryMixin",
@@ -17,7 +16,8 @@
     "MultiPlayerGameModeMixin",
     "RecipeBookComponentAccessor",
     "RecipeBookComponentMixin",
-    "ShulkerBoxBlockMixin"
+    "ShulkerBoxBlockMixin",
+    "SlotWidgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

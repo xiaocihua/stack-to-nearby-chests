@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -30,7 +31,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.apache.logging.log4j.LogManager;
@@ -93,10 +93,10 @@ public class StackToNearbyChests implements ClientModInitializer {
 
                 boolean triggered = false;
 
-                Slot focusedSlot = ((AbstractContainerScreenAccessor) screen).getFocusedSlot();
-                if (focusedSlot != null && focusedSlot.hasItem()) {
+                SlotWidget focusedSlotWidget = ((AbstractContainerScreenAccessor) screen).invokeGetHoveredSlot();
+                if (focusedSlotWidget != null && focusedSlotWidget.slot().hasItem()) {
                     triggered = keymap.quickStackItemsOfTheSameTypeAsTheOneUnderTheCursorToNearbyContainersKey
-                            .testThenRun(() -> InventoryActions.stackToNearbyContainers(focusedSlot.getItem().getItem()));
+                            .testThenRun(() -> InventoryActions.stackToNearbyContainers(focusedSlotWidget.slot().getItem().getItem()));
                 }
 
                 if (!triggered) {

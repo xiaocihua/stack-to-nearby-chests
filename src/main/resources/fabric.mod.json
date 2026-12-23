@@ -3,7 +3,7 @@
   "id": "stack-to-nearby-chests",
   "version": "${version}",
   "name": "Stack to Nearby Chests",
-  "description": "A client-side ONLY mod, adds the quick stacking and restocking features from Terraria into Minecraft.",
+  "description": "A client-side only mod, adds the quick stacking and restocking features from Terraria into Minecraft.",
   "authors": [
     "xiaocihua"
   ],
@@ -30,8 +30,8 @@
     "stacktonearbychests.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.19.3",
-    "minecraft": ">=26.3",
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.4.1",
     "java": ">=25",
     "fabric-api": "*"
   },
